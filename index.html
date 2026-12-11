@@ -4,122 +4,131 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BDGames91</title>
+<title>BD GAMES 91</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#171717;color:white;font-family:Arial}
-header{padding:30px 20px;background:linear-gradient(130deg,#ffe39b,#a97820);color:#171717;border-radius:0 0 28px 28px}
-header h1{margin:0}
-main{max-width:650px;margin:auto;padding:16px}
-.card{background:#303030;border-radius:17px;padding:20px;margin-bottom:16px}
-.gold{color:#edc46b}
-.balance{font-size:36px;font-weight:bold;margin:12px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{background:#d9b35b;color:#171717;border:0;padding:14px;border-radius:10px;font-weight:bold;cursor:pointer}
-.tile{background:#383838;color:white;text-align:left;min-height:90px}
-input{padding:12px;width:100%;margin:10px 0;background:#222;color:white;border:1px solid #666;border-radius:8px}
-nav{position:fixed;bottom:0;width:100%;background:#292929;display:flex;justify-content:space-around;padding:12px}
-nav button{background:none;color:white}
-.hidden{display:none}
-.small{color:#aaa}
+body{margin:0;background:#090909;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px;text-align:center;border-bottom:1px solid #302514}
+h1{color:#d9ad50;letter-spacing:3px;margin:5px}
+small{color:#999}
+main{max-width:430px;margin:30px auto;padding:20px}
+.card{background:#151515;border:1px solid #4c3920;border-radius:15px;padding:22px;margin-bottom:18px}
+h2{color:#e6bb62;margin-top:0}
+input{width:100%;padding:14px;margin:8px 0;background:#090909;border:1px solid #514126;border-radius:8px;color:white;font-size:16px}
+button{width:100%;padding:14px;margin-top:10px;background:#d5a84d;border:0;border-radius:8px;font-weight:bold;font-size:15px;color:#111}
+button.secondary{background:#292929;color:white}
+#dashboard{display:none}
+.points{font-size:38px;color:#e9bd62;font-weight:bold;margin:15px 0}
+.msg{color:#e9bd62;font-size:13px;margin-top:12px}
+footer{text-align:center;color:#666;padding:25px;font-size:12px}
 </style>
 </head>
 <body>
 <header>
-<h1>🎮 BDGames91</h1>
-<p>Premium Virtual Gaming Platform</p>
-<p>Player UID: BD910024</p>
+<h1>BD GAMES 91</h1>
+<small>PREMIUM VIRTUAL CLUB</small>
 </header>
+
 <main>
-<section class="card">
-<p class="small">TOTAL VIRTUAL POINTS</p>
-<div class="balance gold" id="balance">1000</div>
-<button onclick="daily()">🎁 Daily Reward</button>
+<section class="card" id="auth">
+<h2>Welcome</h2>
+<p style="color:#aaa">Create your account or sign in.</p>
+<input id="username" placeholder="Username (for signup)">
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="signup()">CREATE ACCOUNT</button>
+<button class="secondary" onclick="login()">LOGIN</button>
+<p class="msg" id="authMsg"></p>
 </section>
 
-<section id="home">
-<h3 class="gold">Gaming Dashboard</h3>
-<div class="grid">
-<button class="tile" onclick="play()">🎯<br><br>Play Number Game</button>
-<button class="tile" onclick="reward()">🏆<br><br>Rewards</button>
-<button class="tile" onclick="historyPage()">📜<br><br>Game History</button>
-<button class="tile" onclick="profile()">👤<br><br>My Profile</button>
-</div>
-<div class="card" style="margin-top:18px">
-<h3>Welcome Player!</h3>
-<p class="small">Explore games and collect virtual points.</p>
-</div>
-</section>
-
-<section id="other" class="card hidden">
-<h3 id="heading" class="gold"></h3>
-<div id="content"></div>
-<button onclick="showHome()">Back Home</button>
+<section class="card" id="dashboard">
+<h2>MY WALLET</h2>
+<p style="color:#aaa">Welcome, <span id="userName">Player</span></p>
+<div class="points" id="points">Loading...</div>
+<small>VIRTUAL CREDITS ONLY · NO CASH VALUE</small>
+<hr style="border-color:#302514;margin:22px 0">
+<p style="color:#aaa">Your account is connected.</p>
+<button class="secondary" onclick="logout()">LOG OUT</button>
+<p class="msg" id="dashMsg"></p>
 </section>
 </main>
-<nav>
-<button onclick="showHome()">⌂<br>Home</button>
-<button onclick="play()">🎮<br>Games</button>
-<button onclick="reward()">🏆<br>Rewards</button>
-<button onclick="profile()">👤<br>Account</button>
-</nav>
+
+<footer>BD GAMES 91 · Virtual credits demo</footer>
+
 <script>
-let points=Number(localStorage.getItem('bdpoints')||1000);
-let logs=JSON.parse(localStorage.getItem('bdlogs')||'[]');
-let claimed=localStorage.getItem('bdclaimed')||'';
-function save(){
-localStorage.setItem('bdpoints',points);
-localStorage.setItem('bdlogs',JSON.stringify(logs));
-document.getElementById('balance').textContent=points;
+const SUPABASE_URL = "https://etsvmwncrsbuweezspbw.supabase.co";
+const SUPABASE_KEY = "sb_publishable_WqA49Qhtfk94SRzQkDhFPQ_IhwoGl4K";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function signup(){
+ const username=document.getElementById("username").value.trim();
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("authMsg");
+
+ if(!username||!email||password.length<6){
+  msg.textContent="Enter username, valid email and password (6+ characters).";
+  return;
+ }
+ msg.textContent="Creating account...";
+ const {data,error}=await db.auth.signUp({
+  email,password,
+  options:{data:{username}}
+ });
+ if(error){msg.textContent=error.message;return;}
+ if(!data.session){
+  msg.textContent="Account created. Check your email to confirm, then login.";
+ }else{
+  msg.textContent="Account created!";
+  await loadProfile();
+ }
 }
-function showHome(){
-document.getElementById('home').classList.remove('hidden');
-document.getElementById('other').classList.add('hidden');
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("authMsg");
+ msg.textContent="Signing in...";
+ const {error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent=error.message;return;}
+ await loadProfile();
 }
-function page(title,html){
-document.getElementById('home').classList.add('hidden');
-document.getElementById('other').classList.remove('hidden');
-document.getElementById('heading').textContent=title;
-document.getElementById('content').innerHTML=html;
+
+async function loadProfile(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return;
+
+ const {data,error}=await db.from("profiles")
+  .select("username,points")
+  .eq("id",user.id)
+  .single();
+
+ if(error){
+  document.getElementById("authMsg").textContent=error.message;
+  return;
+ }
+
+ document.getElementById("auth").style.display="none";
+ document.getElementById("dashboard").style.display="block";
+ document.getElementById("userName").textContent=data.username||"Player";
+ document.getElementById("points").textContent=data.points.toLocaleString("en-IN");
 }
-function daily(){
-if(claimed===new Date().toDateString()){
-alert('Daily reward already claimed!');
-return;
+
+async function logout(){
+ await db.auth.signOut();
+ document.getElementById("dashboard").style.display="none";
+ document.getElementById("auth").style.display="block";
 }
-points+=100;
-claimed=new Date().toDateString();
-localStorage.setItem('bdclaimed',claimed);
-logs.unshift('Daily reward +100 points');
-save();
-alert('100 virtual points added!');
-}
-function play(){
-page('Number Game',
-'<p>Guess a number between 1 and 5.</p><input id="guess" type="number" min="1" max="5" placeholder="Your guess"><button onclick="guess()">Play</button><p id="result"></p>');
-}
-function guess(){
-let n=Number(document.getElementById('guess').value);
-if(n<1||n>5||!Number.isInteger(n)){
-alert('Enter a number from 1 to 5');
-return;
-}
-let won=n===Math.floor(Math.random()*5)+1;
-if(won){points+=20;logs.unshift('Game won +20 points');}
-else{logs.unshift('Game played');}
-save();
-document.getElementById('result').textContent=won?'You won 20 virtual points!':'Try again!';
-}
-function reward(){
-page('Rewards','<h2 class="gold">🏆 Player Rewards</h2><p>1000 points: Bronze Player</p><p>5000 points: Silver Player</p><p>10000 points: Gold Player</p>');
-}
-function historyPage(){
-page('Game History',logs.length?logs.map(x=>'<p class="small">• '+x+'</p>').join(''):'<p>No games played yet.</p>');
-}
-function profile(){
-page('Player Profile','<h2>BDGames91 Player</h2><p>UID: BD910024</p><p>Account: Virtual Demo</p><p>Membership: VIP 0</p>');
-}
-save();
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(session){
+  setTimeout(loadProfile,0);
+ }
+});
+
+loadProfile();
 </script>
 </body>
 </html>
