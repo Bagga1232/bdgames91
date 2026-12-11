@@ -1,1 +1,126 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BDGames91</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171717;color:white;font-family:Arial}
+header{padding:30px 20px;background:linear-gradient(130deg,#ffe39b,#a97820);color:#171717;border-radius:0 0 28px 28px}
+header h1{margin:0}
+main{max-width:650px;margin:auto;padding:16px}
+.card{background:#303030;border-radius:17px;padding:20px;margin-bottom:16px}
+.gold{color:#edc46b}
+.balance{font-size:36px;font-weight:bold;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{background:#d9b35b;color:#171717;border:0;padding:14px;border-radius:10px;font-weight:bold;cursor:pointer}
+.tile{background:#383838;color:white;text-align:left;min-height:90px}
+input{padding:12px;width:100%;margin:10px 0;background:#222;color:white;border:1px solid #666;border-radius:8px}
+nav{position:fixed;bottom:0;width:100%;background:#292929;display:flex;justify-content:space-around;padding:12px}
+nav button{background:none;color:white}
+.hidden{display:none}
+.small{color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<h1>🎮 BDGames91</h1>
+<p>Premium Virtual Gaming Platform</p>
+<p>Player UID: BD910024</p>
+</header>
+<main>
+<section class="card">
+<p class="small">TOTAL VIRTUAL POINTS</p>
+<div class="balance gold" id="balance">1000</div>
+<button onclick="daily()">🎁 Daily Reward</button>
+</section>
+
+<section id="home">
+<h3 class="gold">Gaming Dashboard</h3>
+<div class="grid">
+<button class="tile" onclick="play()">🎯<br><br>Play Number Game</button>
+<button class="tile" onclick="reward()">🏆<br><br>Rewards</button>
+<button class="tile" onclick="historyPage()">📜<br><br>Game History</button>
+<button class="tile" onclick="profile()">👤<br><br>My Profile</button>
+</div>
+<div class="card" style="margin-top:18px">
+<h3>Welcome Player!</h3>
+<p class="small">Explore games and collect virtual points.</p>
+</div>
+</section>
+
+<section id="other" class="card hidden">
+<h3 id="heading" class="gold"></h3>
+<div id="content"></div>
+<button onclick="showHome()">Back Home</button>
+</section>
+</main>
+<nav>
+<button onclick="showHome()">⌂<br>Home</button>
+<button onclick="play()">🎮<br>Games</button>
+<button onclick="reward()">🏆<br>Rewards</button>
+<button onclick="profile()">👤<br>Account</button>
+</nav>
+<script>
+let points=Number(localStorage.getItem('bdpoints')||1000);
+let logs=JSON.parse(localStorage.getItem('bdlogs')||'[]');
+let claimed=localStorage.getItem('bdclaimed')||'';
+function save(){
+localStorage.setItem('bdpoints',points);
+localStorage.setItem('bdlogs',JSON.stringify(logs));
+document.getElementById('balance').textContent=points;
+}
+function showHome(){
+document.getElementById('home').classList.remove('hidden');
+document.getElementById('other').classList.add('hidden');
+}
+function page(title,html){
+document.getElementById('home').classList.add('hidden');
+document.getElementById('other').classList.remove('hidden');
+document.getElementById('heading').textContent=title;
+document.getElementById('content').innerHTML=html;
+}
+function daily(){
+if(claimed===new Date().toDateString()){
+alert('Daily reward already claimed!');
+return;
+}
+points+=100;
+claimed=new Date().toDateString();
+localStorage.setItem('bdclaimed',claimed);
+logs.unshift('Daily reward +100 points');
+save();
+alert('100 virtual points added!');
+}
+function play(){
+page('Number Game',
+'<p>Guess a number between 1 and 5.</p><input id="guess" type="number" min="1" max="5" placeholder="Your guess"><button onclick="guess()">Play</button><p id="result"></p>');
+}
+function guess(){
+let n=Number(document.getElementById('guess').value);
+if(n<1||n>5||!Number.isInteger(n)){
+alert('Enter a number from 1 to 5');
+return;
+}
+let won=n===Math.floor(Math.random()*5)+1;
+if(won){points+=20;logs.unshift('Game won +20 points');}
+else{logs.unshift('Game played');}
+save();
+document.getElementById('result').textContent=won?'You won 20 virtual points!':'Try again!';
+}
+function reward(){
+page('Rewards','<h2 class="gold">🏆 Player Rewards</h2><p>1000 points: Bronze Player</p><p>5000 points: Silver Player</p><p>10000 points: Gold Player</p>');
+}
+function historyPage(){
+page('Game History',logs.length?logs.map(x=>'<p class="small">• '+x+'</p>').join(''):'<p>No games played yet.</p>');
+}
+function profile(){
+page('Player Profile','<h2>BDGames91 Player</h2><p>UID: BD910024</p><p>Account: Virtual Demo</p><p>Membership: VIP 0</p>');
+}
+save();
+</script>
+</body>
+</html>
+
